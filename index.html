@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#173f35" />
+  <title>Sayaw Pinas | Folk Dance Quiz</title>
+  <style>
+    :root {
+      --green: #173f35;
+      --green-2: #245b49;
+      --gold: #e6b85c;
+      --cream: #fffaf0;
+      --ink: #20312b;
+      --muted: #66756e;
+      --card: #ffffff;
+      --line: #e8e5da;
+      --good: #e4f5e9;
+      --bad: #fff0e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(230,184,92,.18), transparent 25rem),
+        linear-gradient(135deg, #f8f3e7, #eaf1e9);
+    }
+    header {
+      background: var(--green);
+      color: white;
+      padding: 22px 18px;
+      border-bottom: 5px solid var(--gold);
+    }
+    .nav {
+      max-width: 980px; margin: auto; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px;
+    }
+    .brand { font-weight: 900; letter-spacing: .5px; font-size: 1.25rem; }
+    .brand span { color: var(--gold); }
+    .nav small { color: #dce9df; }
+    main { width: min(920px, calc(100% - 28px)); margin: 34px auto 60px; }
+    .hero { text-align: center; margin-bottom: 24px; }
+    .eyebrow {
+      color: var(--green-2); font-weight: 800; text-transform: uppercase;
+      letter-spacing: 2px; font-size: .75rem;
+    }
+    h1 { color: var(--green); font-size: clamp(2rem, 5vw, 3.3rem); margin: 8px 0; }
+    .hero p { color: var(--muted); margin: 0 auto; max-width: 600px; line-height: 1.6; }
+    .dance-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 26px 0;
+    }
+    .dance {
+      background: rgba(255,255,255,.78); border: 1px solid var(--line);
+      border-radius: 16px; padding: 15px 12px; text-align: center;
+      box-shadow: 0 6px 18px rgba(31,55,43,.05);
+    }
+    .dance .symbol { font-size: 1.7rem; }
+    .dance strong { display: block; color: var(--green); margin-top: 5px; }
+    .dance small { color: var(--muted); }
+    .quiz-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      padding: clamp(20px, 4vw, 34px); box-shadow: 0 16px 45px rgba(31,55,43,.10);
+    }
+    .topline { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .9rem; }
+    .progress { height: 9px; background: #edf0e9; border-radius: 20px; overflow: hidden; margin: 12px 0 26px; }
+    .progress > div { height: 100%; width: 0; background: var(--gold); transition: width .25s ease; }
+    #question { color: var(--green); font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.35; margin: 0 0 20px; }
+    .answers { display: grid; gap: 11px; }
+    .answer {
+      width: 100%; text-align: left; border: 2px solid var(--line); background: #fff;
+      border-radius: 13px; padding: 14px 16px; font-size: 1rem; color: var(--ink);
+      cursor: pointer; transition: .16s ease;
+    }
+    .answer:hover:not(:disabled) { border-color: var(--green-2); background: #f6faf6; transform: translateY(-1px); }
+    .answer:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .answer:disabled { cursor: default; opacity: 1; }
+    .answer.correct { border-color: #3b9660; background: var(--good); }
+    .answer.incorrect { border-color: #d47a55; background: var(--bad); }
+    #feedback { min-height: 52px; margin: 16px 0 8px; color: var(--muted); line-height: 1.5; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .btn {
+      border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 800;
+      cursor: pointer; font-size: .95rem;
+    }
+    .primary { background: var(--green); color: white; }
+    .primary:hover { background: var(--green-2); }
+    .secondary { background: #f0eee5; color: var(--green); }
+    .hidden { display: none !important; }
+    .result { text-align: center; padding: 8px 0 2px; }
+    .score { font-size: clamp(2.8rem, 9vw, 4.5rem); color: var(--green); font-weight: 900; line-height: 1.1; margin: 10px; }
+    .result p { color: var(--muted); line-height: 1.6; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 15px 28px; }
+    @media (max-width: 560px) {
+      .dance-strip { grid-template-columns: 1fr; gap: 8px; }
+      .dance { display: flex; align-items: center; text-align: left; gap: 12px; padding: 10px 14px; }
+      .dance strong { margin: 0; }
+      .dance small { display: block; }
+      .topline { font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">SAYAW <span>PINAS</span></div>
+      <small>Philippine Folk Dance Quiz</small>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Learn • Remember • Celebrate</div>
+      <h1>How well do you know our folk dances?</h1>
+      <p>Test what you know about three Philippine folk dances: Tinikling, Cariñosa, and Sala ti Mais. Choose an answer and get instant feedback.</p>
+    </section>
+
+    <section class="dance-strip" aria-label="Dances included in this quiz">
+      <div class="dance"><div class="symbol" aria-hidden="true">🎋</div><div><strong>Tinikling</strong><small>Rhythm and bamboo poles</small></div></div>
+      <div class="dance"><div class="symbol" aria-hidden="true">🌸</div><div><strong>Cariñosa</strong><small>A courtship dance</small></div></div>
+      <div class="dance"><div class="symbol" aria-hidden="true">🌽</div><div><strong>Sala ti Mais</strong><small>An Ilocano corn dance</small></div></div>
+    </section>
+
+    <section class="quiz-card" aria-live="polite">
+      <div id="quiz">
+        <div class="topline"><span id="question-count">Question 1 of 10</span><span id="score-label">Score: 0</span></div>
+        <div class="progress"><div id="progress-bar"></div></div>
+        <h2 id="question">Loading question…</h2>
+        <div class="answers" id="answers"></div>
+        <p id="feedback"></p>
+        <div class="actions">
+          <button class="btn primary hidden" id="next-btn" type="button">Next question →</button>
+        </div>
+      </div>
+      <div class="result hidden" id="result">
+        <div class="eyebrow">Quiz complete</div>
+        <h2>Your result</h2>
+        <div class="score" id="final-score">0/10</div>
+        <p id="result-message"></p>
+        <button class="btn primary" id="restart-btn" type="button">Try again</button>
+      </div>
+    </section>
+  </main>
+  <footer>Made for learning and appreciating Philippine folk dance.</footer>
+
+  <script>
+    const questions = [
+      {
+        q: "Which dance is known for dancers stepping between two moving bamboo poles?",
+        options: ["Tinikling", "Cariñosa", "Sala ti Mais"],
+        answer: 0,
+        why: "Tinikling is performed with dancers skillfully stepping between clapping bamboo poles."
+      },
+      {
+        q: "Which dance is traditionally associated with courtship?",
+        options: ["Sala ti Mais", "Cariñosa", "Tinikling"],
+        answer: 1,
+        why: "Cariñosa is a courtship dance that uses graceful, playful movements."
+      },
+      {
+        q: "Sala ti Mais is an Ilocano folk dance connected with which crop?",
+        options: ["Rice", "Coconut", "Corn"],
+        answer: 2,
+        why: "“Mais” is the Ilocano word for corn, and the dance is associated with corn."
+      },
+      {
+        q: "What do Tinikling dancers need to watch carefully as they dance?",
+        options: ["The timing of the bamboo poles", "A hand fan", "A basket of flowers"],
+        answer: 0,
+        why: "The dancers coordinate their steps with the rhythm and movement of the bamboo poles."
+      },
+      {
+        q: "Which item is commonly used by dancers in Cariñosa?",
+        options: ["Bamboo poles", "A handkerchief or fan", "A farming hoe"],
+        answer: 1,
+        why: "A fan or handkerchief is commonly used as a prop in Cariñosa."
+      },
+      {
+        q: "Which dance takes its name from the Ilocano phrase meaning “dance of the corn”?",
+        options: ["Cariñosa", "Tinikling", "Sala ti Mais"],
+        answer: 2,
+        why: "Sala ti Mais is commonly translated as “dance of the corn.”"
+      },
+      {
+        q: "Tinikling is often said to imitate the movement of what bird?",
+        options: ["Tikling bird", "Eagle", "Parrot"],
+        answer: 0,
+        why: "The dance is named after the tikling bird, known for moving between grass stems and branches."
+      },
+      {
+        q: "Which dance is known for graceful, flirtatious movements and a playful courtship theme?",
+        options: ["Tinikling", "Cariñosa", "Sala ti Mais"],
+        answer: 1,
+        why: "Cariñosa features graceful gestures and playful movements associated with courtship."
+      },
+      {
+        q: "Which of these three dances is associated with the Ilocos region?",
+        options: ["Cariñosa", "Tinikling", "Sala ti Mais"],
+        answer: 2,
+        why: "Sala ti Mais is an Ilocano dance from the Ilocos region."
+      },
+      {
+        q: "Which pair is matched correctly?",
+        options: [
+          "Tinikling — bamboo poles",
+          "Cariñosa — corn harvest",
+          "Sala ti Mais — courtship"
+        ],
+        answer: 0,
+        why: "Tinikling is the dance associated with the rhythmic clapping of bamboo poles."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let locked = false;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const countEl = document.getElementById("question-count");
+    const scoreEl = document.getElementById("score-label");
+    const progressEl = document.getElementById("progress-bar");
+
+    function showQuestion() {
+      locked = false;
+      const item = questions[current];
+      countEl.textContent = `Question ${current + 1} of ${questions.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${(current / questions.length) * 100}%`;
+      questionEl.textContent = item.q;
+      feedbackEl.textContent = "";
+      answersEl.innerHTML = "";
+      nextBtn.classList.add("hidden");
+
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(selected) {
+      if (locked) return;
+      locked = true;
+      const item = questions[current];
+      const buttons = [...answersEl.querySelectorAll("button")];
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.answer) button.classList.add("correct");
+        if (index === selected && selected !== item.answer) button.classList.add("incorrect");
+      });
+
+      if (selected === item.answer) {
+        score++;
+        feedbackEl.textContent = `Correct! ${item.why}`;
+      } else {
+        feedbackEl.textContent = `Not quite. ${item.why}`;
+      }
+      scoreEl.textContent = `Score: ${score}`;
+      nextBtn.textContent = current === questions.length - 1 ? "See my result →" : "Next question →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function showResult() {
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("result").classList.remove("hidden");
+      document.getElementById("final-score").textContent = `${score}/${questions.length}`;
+      const percent = score / questions.length;
+      let message = "Good effort! Review the explanations and try again to improve your score.";
+      if (percent === 1) message = "Excellent! You know these three Philippine folk dances very well.";
+      else if (percent >= 0.7) message = "Great work! You have a strong understanding of these folk dances.";
+      else if (percent >= 0.5) message = "Nice try! A little more practice will help you remember the details.";
+      document.getElementById("result-message").textContent = message;
+      progressEl.style.width = "100%";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (current < questions.length - 1) {
+        current++;
+        showQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      document.getElementById("result").classList.add("hidden");
+      document.getElementById("quiz").classList.remove("hidden");
+      showQuestion();
+    });
+
+    showQuestion();
+  </script>
+</body>
+</html>
